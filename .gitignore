@@ -1,0 +1,36 @@
+# Secrets — never commit real API keys
+.env
+*.key
+
+# Personal notes, not part of the repository
+A_LIRE_AVANT_LE_PREMIER_COMMIT.md
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# API response cache used during development
+.cache/
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Course directives (contains other students' names and IDs)
+Special_Topics_in_AI_Final_Project_Directives.pdf
