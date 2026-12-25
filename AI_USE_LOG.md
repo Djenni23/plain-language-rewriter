@@ -44,7 +44,7 @@ Every AI system listed here also appears in the "AI Tools Used" section of the r
 - **Asked:** Create the GitHub repository and push, then build the MCP server, the readability
   measures and the Agent Skill.
 - **Received:** `mcp_server/readability.py`, `segmentation.py`, `rules.py`, `server.py`, the two
-  rule resources, `skills/plain-language/SKILL.md` with its helper script, and 46 tests.
+  rule resources, `skills/plain-language/SKILL.md` with its helper script, and 63 tests.
 - **Accepted:** The module layout, the choice of published formulas, and the decision that the MCP
   server performs no model call so that the evaluation figures are independent of the model.
 - **Changed:** Several of my own errors were found by running the tests rather than by reading the
