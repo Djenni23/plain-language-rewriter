@@ -57,3 +57,22 @@ Every AI system listed here also appears in the "AI Tools Used" section of the r
   is printed by `pytest tests/test_readability.py` and can be reproduced by anyone cloning the
   repository. No figure in the README was estimated.
 
+### 2026-12-25 (later the same night) — Claude Code, Claude Opus 5 (`claude-opus-5`)
+
+- **Asked:** A one-page explanation of the project in French, then "continue" with whatever has to
+  be done next.
+- **Received:** `Explication_du_projet.docx` (kept out of the repository: it is a personal aid, not
+  a deliverable), then the two subagents, the caching API client and the human checkpoint.
+- **Accepted:** The design in which the fact checker is a separate call with its own system prompt
+  and is never told who wrote the text it is judging.
+- **Changed:** Two decisions I want to be able to defend at the oral check.
+  First, the numeric comparison in the fact checker is done in Python rather than by the model, so
+  a dropped deadline is caught even when the model reports the rewrite as faithful; there is a test
+  for exactly that case. Second, an unparseable answer from the fact checker is marked
+  `unparseable` and blocks release, instead of being treated as "faithful" — a checker that fails
+  open would make every number in my evaluation meaningless.
+  I also refused to let the API prices be written into the source from memory. They sit in
+  `agents/pricing.json`, empty, to be filled by hand from the official pricing page, and until then
+  the cost is reported as unknown rather than guessed.
+- **Tests:** 99 passing, none requiring an API key or a network.
+
