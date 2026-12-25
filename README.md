@@ -52,9 +52,9 @@ improved by 46 points" would be the model marking its own homework.
 |---|---|---|---|
 | MCP server | Readability, rule checks, document splitting | `mcp_server/` | done |
 | Agent Skill | Plain-language rules and procedure (`SKILL.md`) | `skills/plain-language/` | done |
-| Subagent: rewriter | Rewrites each section | `agents/` | in progress |
-| Subagent: fact checker | Compares rewrite with original, flags meaning changes | `agents/` | in progress |
-| Human checkpoint | Nothing is released without explicit approval | `agents/` | in progress |
+| Subagent: rewriter | Rewrites each section | `agents/rewriter.py` | done |
+| Subagent: fact checker | Compares rewrite with original, flags meaning changes | `agents/fact_checker.py` | done |
+| Human checkpoint | Nothing is released without explicit approval | `agents/pipeline.py` | done |
 | Evaluation | 30 documents (15 FR, 15 EN), automated metrics | `eval/` | in progress |
 | Report | IEEE two-column LaTeX | `report/` | in progress |
 
@@ -149,6 +149,32 @@ hand-checked gold standard of 40 words per language, it is **97.5% accurate in
 both**. In both languages the single remaining error is the same phenomenon, a
 vowel hiatus read as one vowel group: *pe-ri-od*, *em-plo-yeur*.
 
+## The human checkpoint (R6)
+
+The agents may read a document, split it, measure it, rewrite it, check a
+rewrite and write a proposal to `out/pending/`. They may **not** release a
+document.
+
+`Pipeline.release()` refuses unless it is handed an `Approval` naming the
+person who took the decision. It also refuses an approval issued for a
+different document, a rejection, and any document the fact checker blocked
+unless the reviewer passes `override_block=True`. There is no flag and no
+environment variable that bypasses this. The check is Python, not a sentence
+in a prompt, because a rule a model is merely asked to follow is not a
+control.
+
+A document is blocked when the fact checker reported a high-severity issue,
+when its answer could not be parsed, or when a section failed to be rewritten.
+A failed section keeps its original text; a passage is never silently dropped.
+
+## Cost reporting
+
+`agents/pricing.json` holds the per-million-token prices and ships empty. Fill
+it by hand from <https://www.anthropic.com/pricing> and record the date. Until
+a price is present, the system reports token counts and reports the cost as
+unknown. No price is hard-coded in the source, so no stale figure can reach
+the report.
+
 ## Datasets, APIs, libraries and external sources (R10)
 
 | Name | Type | URL | Used for |
@@ -189,7 +215,11 @@ mcp_server/          the project's own MCP server
 skills/plain-language/
   SKILL.md           the Agent Skill
   scripts/           helper scripts the skill refers to
-agents/              rewriter, fact checker, pipeline, human checkpoint
+agents/
+  client.py          Claude API client, disk cache, token and cost accounting
+  rewriter.py        rewriter subagent
+  fact_checker.py    fact-checker subagent (Python figure check + model check)
+  pipeline.py        orchestration and the human checkpoint
 eval/                evaluation suite and results
 data/                evaluation corpus
 report/              IEEE LaTeX source
