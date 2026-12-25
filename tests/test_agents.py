@@ -326,3 +326,46 @@ def test_the_review_summary_shows_the_reviewer_what_to_decide(tmp_path):
     assert "tribunal" in summary
     assert "Reading ease" in summary
     assert "cannot be released without an explicit override" in summary
+
+
+# --------------------------------------------------------------------------
+# The command-line entry point
+# --------------------------------------------------------------------------
+
+def test_cli_offline_run_releases_only_with_a_name(tmp_path, capsys):
+    from agents.run import main
+
+    doc = tmp_path / "letter.txt"
+    doc.write_text("# Decision\n\n" + HARD + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+
+    code = main([str(doc), "--lang", "en", "--offline", "--out", str(out),
+                 "--yes", "Djeneba Diallo"])
+    assert code == 0
+    assert (out / "released" / "letter.txt").is_file()
+    assert "HUMAN CHECKPOINT" in capsys.readouterr().out
+
+
+def test_cli_offline_echoes_the_passage_so_no_figure_is_lost(tmp_path):
+    """The offline stand-in must not invent a meaning change."""
+    from agents.run import main
+
+    doc = tmp_path / "letter.txt"
+    doc.write_text("# Decision\n\n" + HARD + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    main([str(doc), "--lang", "en", "--offline", "--out", str(out),
+          "--yes", "Djeneba Diallo"])
+
+    proposal = json.loads((out / "pending" / "letter.json").read_text(encoding="utf-8"))
+    assert proposal["blocked"] is False
+    assert "28" in (out / "released" / "letter.txt").read_text(encoding="utf-8")
+
+
+def test_cli_without_a_name_and_without_a_terminal_releases_nothing(tmp_path):
+    from agents.run import main
+
+    doc = tmp_path / "letter.txt"
+    doc.write_text("# Decision\n\n" + HARD + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    assert main([str(doc), "--lang", "en", "--offline", "--out", str(out)]) == 0
+    assert not (out / "released").exists()
