@@ -84,6 +84,21 @@ python skills/plain-language/scripts/report_card.py \
     path/to/original.txt path/to/rewrite.txt --lang fr
 ```
 
+### Run the system on a document
+
+```bash
+# no API key needed: echoes each passage back, to show the pipeline
+python -m agents.run data/sample/en_housing_decision.txt --lang en --offline
+
+# the real thing, once .env holds a key
+python -m agents.run path/to/letter.txt --lang fr
+```
+
+The run prints the readability change, every fact-checker finding with its
+severity, the token count and the cost, and then **stops**. Nothing is
+released until a person types their name at the prompt, and a document the
+fact checker blocked additionally needs the word `override`.
+
 ### The MCP server
 
 Start it over stdio:
