@@ -39,6 +39,21 @@ Every AI system listed here also appears in the "AI Tools Used" section of the r
 - **Accepted:** Deletion of the duplicate (verified byte-identical first), the rewritten personal
   notes file, and `git init` with user.name "Djeneba Diallo" / user.email djenebadiallo2309@gmail.com.
 - **Changed:** Split the AI systems table into one row per model and added the exact identifier
-  `claude-opus-5` for this session. The model identifier recorded for the 2026-12-20/21 sessions
-  still has to be verified against the Claude Code session history.
+  `claude-opus-5` for this session. The identifier for the 2026-12-20/21 sessions was checked
+  afterwards and confirmed as `claude-opus-5-5`.
+- **Asked:** Create the GitHub repository and push, then build the MCP server, the readability
+  measures and the Agent Skill.
+- **Received:** `mcp_server/readability.py`, `segmentation.py`, `rules.py`, `server.py`, the two
+  rule resources, `skills/plain-language/SKILL.md` with its helper script, and 46 tests.
+- **Accepted:** The module layout, the choice of published formulas, and the decision that the MCP
+  server performs no model call so that the evaluation figures are independent of the model.
+- **Changed:** Several of my own errors were found by running the tests rather than by reading the
+  code. My hand-written syllable gold standard contained nine wrong counts, which I corrected after
+  checking each word; the code was right and my expectations were wrong. Two real defects in the
+  code were found the same way: the English "-ed" rule wrongly silenced the ending of words such as
+  "entitled", and the French nominalisation pattern missed nouns ending in "-sion" such as
+  "transmission". Both were fixed and now have a regression test.
+- **Note on honesty of figures:** the syllable accuracy reported in the README (97.5% per language)
+  is printed by `pytest tests/test_readability.py` and can be reproduced by anyone cloning the
+  repository. No figure in the README was estimated.
 

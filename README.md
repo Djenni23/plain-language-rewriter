@@ -1,39 +1,202 @@
 # Bilingual (French–English) Plain-Language Rewriting Assistant for Public-Service Documents
 
-Final project, Special Topics in Artificial Intelligence (M.Sc. AI and Intelligent Systems).
-Author: Djeneba Diallo
+Final project, Special Topics in Artificial Intelligence (M.Sc. Artificial
+Intelligence and Intelligent Systems).
+
+**Author:** Djeneba Diallo (ID 262168023)
+**Repository:** <https://github.com/Djenni23/plain-language-rewriter>
 
 ## Problem
 
-Official public-service documents are hard to read, and simplifying them can change their meaning.
-This system rewrites French and English documents in plain language and checks that the meaning is preserved.
+Official public-service documents are hard to read, and simplifying them can
+change what they say. A rewrite that reads well but moves a deadline, an
+amount or a condition is worse than no rewrite at all, because the reader will
+act on it.
 
-## Planned architecture
+This system rewrites French and English public-service documents in plain
+language, measures whether the result is genuinely easier, checks whether the
+meaning survived, and refuses to release anything until a human approves it.
 
-| Component | Role | Folder |
+## Architecture
+
+```
+                   ┌──────────────────────────────┐
+   document ──────▶│  pipeline  (agents/)         │
+                   └───────────┬──────────────────┘
+                               │
+        ┌──────────────────────┼───────────────────────┐
+        │                      │                       │
+        ▼                      ▼                       ▼
+  ┌───────────┐        ┌───────────────┐       ┌────────────────┐
+  │ MCP server│        │  rewriter     │       │  fact checker  │
+  │ (own, R2) │◀──────▶│  subagent     │       │  subagent      │
+  │           │        │  Claude API   │       │  Claude API    │
+  │ 4 tools   │        └───────────────┘       └────────┬───────┘
+  │ 2 resources                                         │
+  │ 1 prompt  │                                         │
+  └───────────┘                                         ▼
+   deterministic                              ┌────────────────────┐
+   Python only                                │ HUMAN CHECKPOINT   │
+   no model calls                             │ approve / reject   │
+                                              └────────────────────┘
+                                                        │
+                                                   released
+```
+
+The separation matters: **the MCP server never calls a language model.** Every
+readability figure and every rule finding is computed in deterministic Python.
+If the model produced its own measurements, a claim such as "reading ease
+improved by 46 points" would be the model marking its own homework.
+
+| Component | Role | Folder | Status |
+|---|---|---|---|
+| MCP server | Readability, rule checks, document splitting | `mcp_server/` | done |
+| Agent Skill | Plain-language rules and procedure (`SKILL.md`) | `skills/plain-language/` | done |
+| Subagent: rewriter | Rewrites each section | `agents/` | in progress |
+| Subagent: fact checker | Compares rewrite with original, flags meaning changes | `agents/` | in progress |
+| Human checkpoint | Nothing is released without explicit approval | `agents/` | in progress |
+| Evaluation | 30 documents (15 FR, 15 EN), automated metrics | `eval/` | in progress |
+| Report | IEEE two-column LaTeX | `report/` | in progress |
+
+## Install and run (under 15 minutes)
+
+Requires Python 3.11 or newer. Tested on Python 3.13.1, Windows 11.
+
+```bash
+git clone https://github.com/Djenni23/plain-language-rewriter.git
+cd plain-language-rewriter
+
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Run the test suite — it needs no API key and no network:
+
+```bash
+pytest
+```
+
+Try the MCP server's measurements on a pair of files:
+
+```bash
+python skills/plain-language/scripts/report_card.py \
+    path/to/original.txt path/to/rewrite.txt --lang fr
+```
+
+### The MCP server
+
+Start it over stdio:
+
+```bash
+python -m mcp_server.server
+```
+
+To use it from Claude Desktop or Claude Code, add this to the MCP client
+configuration, replacing the path:
+
+```json
+{
+  "mcpServers": {
+    "plain-language": {
+      "command": "/absolute/path/to/.venv/bin/python",
+      "args": ["-m", "mcp_server.server"],
+      "cwd": "/absolute/path/to/plain-language-rewriter"
+    }
+  }
+}
+```
+
+It exposes:
+
+| Kind | Name | Purpose |
 |---|---|---|
-| MCP server | Tools to compute readability measures and to split documents into sections | `mcp_server/` |
-| Agent Skill | Plain-language rules (`SKILL.md`) | `skills/plain-language/` |
-| Subagent: rewriter | Rewrites each section in plain language | `agents/` |
-| Subagent: fact checker | Compares the rewritten text with the original and flags meaning changes | `agents/` |
-| Human checkpoint | A rewritten document is released only after explicit approval | `agents/` |
-| Evaluation | 30 public documents (15 FR, 15 EN), automated metrics | `eval/` |
-| Report | IEEE two-column LaTeX report | `report/` |
+| tool | `readability_scores` | Measure one text |
+| tool | `compare_readability` | Measure an original against its rewrite |
+| tool | `split_document` | Cut a document into rewritable sections |
+| tool | `check_plain_language` | List plain-language rule violations |
+| resource | `plain-language://rules/en` | The English rule set |
+| resource | `plain-language://rules/fr` | The French rule set |
+| prompt | `rewrite_section` | The rewriter subagent's instruction |
 
-## Status
+### API key
 
-Work in progress. Installation and usage instructions will be added as the system is built.
+The rewriter and fact checker call the Claude API, so they need a key. The
+measurement tools, the rule checks and the whole test suite do not.
 
-## Installation
+```bash
+cp .env.example .env
+# then put your own key in .env — never commit this file
+```
 
-_To be written._ Goal: a third party can install and run the system and the evaluation in under 15 minutes.
+`.env` is in `.gitignore`. No key is stored in this repository.
 
-1. Copy `.env.example` to `.env` and set your own `ANTHROPIC_API_KEY`. Never commit `.env`.
+## Readability measures
 
-## Datasets, APIs, libraries and external sources
+| Measure | Language | Source |
+|---|---|---|
+| Flesch Reading Ease | English | Flesch (1948) |
+| Flesch–Kincaid Grade Level | English | Kincaid et al. (1975) |
+| Gunning Fog Index | English | Gunning (1952) |
+| Kandel–Moles Reading Ease | French | Kandel & Moles (1958) |
+| LIX | both | Björnsson (1968) |
 
-_Every dataset, API, library and external source code used will be listed here (requirement R10)._
+LIX is the only one of the five that is defined identically in both languages,
+so it is the only score compared across French and English.
+
+Syllable counting is heuristic, not lexicon-based. Measured against a
+hand-checked gold standard of 40 words per language, it is **97.5% accurate in
+both**. In both languages the single remaining error is the same phenomenon, a
+vowel hiatus read as one vowel group: *pe-ri-od*, *em-plo-yeur*.
+
+## Datasets, APIs, libraries and external sources (R10)
 
 | Name | Type | URL | Used for |
 |---|---|---|---|
-| Anthropic Claude API | API | https://docs.anthropic.com | Rewriter and fact-checker calls |
+| Anthropic Claude API | API | <https://docs.anthropic.com> | Rewriter and fact-checker calls |
+| `anthropic` (2.25.0) | Python library | <https://github.com/anthropics/anthropic-sdk-python> | Claude API client |
+| `mcp` (2.4.1) | Python library | <https://github.com/modelcontextprotocol/python-sdk> | MCP server and test client |
+| `pydantic` (2.14.4) | Python library | <https://github.com/pydantic/pydantic> | Schema validation, via `mcp` |
+| `anyio` (4.16.0) | Python library | <https://github.com/agronholm/anyio> | Async test support |
+| `python-dotenv` (1.2.4) | Python library | <https://github.com/theskumar/python-dotenv> | Loads `.env` |
+| `pytest` (9.2.0) | Python library | <https://github.com/pytest-dev/pytest> | Test suite |
+| GDS content style guide | Style guidance | <https://www.gov.uk/guidance/style-guide> | English plain-language rules |
+| plainlanguage.gov guidelines | Style guidance | <https://www.plainlanguage.gov/guidelines/> | English plain-language rules |
+| DGLFLF plain-language guidance | Style guidance | <https://www.culture.gouv.fr/Thematiques/Langue-francaise-et-langues-de-France> | French plain-language rules |
+
+The evaluation corpus and its licences will be listed here once the 30
+documents are collected.
+
+No external source code was copied into this repository.
+
+## AI disclosure (R9, R10)
+
+Every use of an AI assistant in this project is recorded in
+[`AI_USE_LOG.md`](AI_USE_LOG.md), with the provider, product, exact model
+identifier and period of use. The report's *AI Tools Used* section lists the
+same systems, and commits that an AI assistant helped produce carry a
+`Co-Authored-By` line.
+
+## Repository layout
+
+```
+mcp_server/          the project's own MCP server
+  readability.py     Flesch, Flesch-Kincaid, Gunning Fog, Kandel-Moles, LIX
+  segmentation.py    splits a document into rewritable sections
+  rules.py           deterministic plain-language rule checks
+  server.py          MCP entry point (stdio)
+  resources/         the two rule sets served as MCP resources
+skills/plain-language/
+  SKILL.md           the Agent Skill
+  scripts/           helper scripts the skill refers to
+agents/              rewriter, fact checker, pipeline, human checkpoint
+eval/                evaluation suite and results
+data/                evaluation corpus
+report/              IEEE LaTeX source
+tests/               test suite
+```
+
+## Licence
+
+Coursework. The plain-language guidance cited above belongs to its respective
+publishers.
