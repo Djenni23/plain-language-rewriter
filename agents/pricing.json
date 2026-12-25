@@ -1,0 +1,14 @@
+{
+  "_comment": [
+    "Per-million-token prices used to report the project's API cost.",
+    "These values are NOT filled in automatically and NOT guessed. Copy them",
+    "by hand from https://www.anthropic.com/pricing for the exact model named",
+    "in CLAUDE_MODEL, and record the date you checked. While a model used has",
+    "no entry here, UsageTracker reports the token counts and reports the cost",
+    "as unknown, which is honest; the report must never carry an invented",
+    "price."
+  ],
+  "_checked_on": null,
+  "_source": "https://www.anthropic.com/pricing",
+  "models": {}
+}

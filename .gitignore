@@ -34,3 +34,11 @@ Thumbs.db
 
 # Course directives (contains other students' names and IDs)
 Special_Topics_in_AI_Final_Project_Directives.pdf
+
+# Personal French explainer, not a deliverable
+Explication_du_projet.docx
+Explication_du_projet.pdf
+
+# Cached API responses (regenerated on demand, never committed)
+.cache/
+out/

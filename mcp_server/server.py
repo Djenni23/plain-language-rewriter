@@ -31,6 +31,7 @@ from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 
+from .prompts import rewrite_section_prompt
 from .readability import readability
 from .rules import check_rules
 from .segmentation import split_into_sections
@@ -217,30 +218,14 @@ def rules_fr() -> str:
 def rewrite_section(section_text: str, language: str = "en") -> str:
     """Build the rewriting instruction for one section.
 
+    The text itself lives in ``mcp_server.prompts`` so that this prompt and the
+    rewriter subagent cannot drift apart.
+
     Args:
         section_text: the passage to rewrite.
         language: "fr" or "en".
     """
-    label = "French" if language == "fr" else "English"
-    return (
-        f"Rewrite the {label} passage below in plain language.\n\n"
-        "Rules, in order of priority:\n"
-        "1. Do not change the meaning. Do not add a fact, a figure, a date, a "
-        "condition or an obligation that is not in the original. Do not drop "
-        "one either. This rule outranks every other rule here.\n"
-        "2. Keep every number, date, amount, deadline, article reference and "
-        "proper name exactly as written.\n"
-        "3. Write in the same language as the original. Do not translate.\n"
-        "4. Use short sentences, one idea each. Address the reader as \"you\".\n"
-        "5. Use the active voice and say who does what.\n"
-        "6. Replace administrative wording with everyday words, unless the "
-        "term is a legal term whose replacement would change its meaning. "
-        "When you must keep such a term, explain it in a short clause.\n"
-        "7. If the original is ambiguous, keep the ambiguity. Do not resolve "
-        "it by guessing.\n\n"
-        "Return only the rewritten passage, with no preamble and no comment.\n\n"
-        f"--- PASSAGE ---\n{section_text}\n--- END PASSAGE ---"
-    )
+    return rewrite_section_prompt(section_text, language)  # type: ignore[arg-type]
 
 
 def main() -> None:
