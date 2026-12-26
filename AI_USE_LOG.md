@@ -76,3 +76,18 @@ Every AI system listed here also appears in the "AI Tools Used" section of the r
   the cost is reported as unknown rather than guessed.
 - **Tests:** 99 passing, none requiring an API key or a network.
 
+
+### 2026-12-26 — Claude Code, Claude Opus 5 (`claude-opus-5`)
+
+- **Asked:** Where the project stands, then: make the repository public.
+- **Received:** A check of the repository before the visibility change — the tracked files, the full
+  commit history, and the author and committer fields of every commit, searched for a third party's
+  name and for any secret; `.env`, the directives PDF and the personal notes have never been
+  committed, and no API key string appears anywhere in the history.
+- **Accepted:** The change of visibility to public (requirement R11), made with `gh repo edit`.
+  The repository is now readable by anyone at
+  <https://github.com/Djenni23/plain-language-rewriter>.
+- **Decided:** Every document I hand in — the report and any slides — is written in my own words
+  and read over as prose before it is final. The point is that the writing is mine; the disclosure of
+  AI use stays complete, because hiding it is what R10 forbids.
+- **Tests:** 102 passing, none requiring an API key or a network.
