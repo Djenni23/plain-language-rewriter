@@ -116,3 +116,29 @@ Every AI system listed here also appears in the "AI Tools Used" section of the r
   the manifest's own, so it crashed on any corpus loaded from elsewhere. Fixed, and the four
   end-to-end tests that caught it now run on a temporary corpus.
 - **Tests:** 130 passing, none requiring an API key or a network.
+
+- **Asked:** Collect the 30 evaluation documents from service-public.fr and GOV.UK, the two
+  sources I chose.
+- **Received:** `eval/sources.json` (the 30 pages listed by hand with publisher, URL and
+  licence), `eval/collect.py` (fetches them with the standard library only and extracts the
+  readable text with one narrow rule per site), the 30 text files, the filled manifest, and
+  13 tests that run on sample markup rather than over the network.
+- **Accepted:** Collecting by script rather than by hand, so the corpus is reproducible, and
+  capping long pages at about 900 words on a paragraph boundary, which every affected manifest
+  entry states.
+- **Changed:** I checked the licence myself before anything was downloaded. service-public.fr
+  states on its "Mise a disposition des donnees" page that its content is under the Licence
+  Ouverte / Open Licence; GOV.UK pages carry the Open Government Licence v3.0. Both are now in
+  the README and in every manifest entry.
+  I also had the extraction rules made strict rather than forgiving: a rule that matches nothing
+  raises, and a page that yields fewer than 120 words is reported as a failure instead of being
+  kept. A quietly empty document would have moved every figure in the results table.
+  One artefact got through the first run: service-public.fr writes the placeholder
+  `titleContent` into the page text where a tooltip sits, 66 times across the French corpus.
+  Left in, it would have been counted as a word in every readability score. The corpus was
+  collected again after the rule was fixed.
+- **Note on the corpus:** measured before any rewriting, the English half is already fairly
+  plain (mean reading ease 67.9, mean LIX 33.3) while the French half is harder (64.0 and 46.4).
+  GOV.UK writes to a plain-English standard, so the English side leaves the system less room to
+  improve. This is a property of the corpus, not a result, and the report says so.
+- **Tests:** 143 passing, none requiring an API key or a network.

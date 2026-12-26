@@ -189,6 +189,29 @@ The evaluation runs the whole system over 30 public documents, 15 French and
 meaning changes the fact checker reports, the agreement between the fact
 checker and my own reading of the same documents, and the failures.
 
+### The corpus
+
+The 30 documents are real pages from two public administrations, collected by
+a script rather than by hand so that anyone can obtain the same files:
+
+```bash
+python -m eval.collect          # fetch what is missing
+python -m eval.collect --list   # show what the corpus holds
+```
+
+| Language | Source | Licence |
+|---|---|---|
+| French (15) | service-public.fr, Direction de l'information légale et administrative | Licence Ouverte / Open Licence 2.0 (Etalab) |
+| English (15) | GOV.UK, Government Digital Service | Open Government Licence v3.0 |
+
+`eval/sources.json` lists every page by hand, with its publisher, URL and
+licence; the collector fetches nothing that is not in that file. The
+extraction rules are one per site and narrow on purpose: a rule that matches
+nothing raises instead of writing an empty document, and a page that yields
+fewer than 120 words is reported as a failure rather than kept. Long pages are
+cut at a paragraph boundary at about 900 words, and every document that was
+cut says so in its manifest entry.
+
 ```bash
 # the full corpus (needs ANTHROPIC_API_KEY; answers are cached on disk)
 python -m eval.run_eval
@@ -260,8 +283,17 @@ the report.
 | plainlanguage.gov guidelines | Style guidance | <https://www.plainlanguage.gov/guidelines/> | English plain-language rules |
 | DGLFLF plain-language guidance | Style guidance | <https://www.culture.gouv.fr/Thematiques/Langue-francaise-et-langues-de-France> | French plain-language rules |
 
-The evaluation corpus and its licences will be listed here once the 30
-documents are collected.
+| service-public.fr | Evaluation corpus (15 French documents) | <https://www.service-public.fr> | Public-service documents to rewrite |
+| GOV.UK | Evaluation corpus (15 English documents) | <https://www.gov.uk> | Public-service documents to rewrite |
+
+The French documents are reused under the Licence Ouverte / Open Licence 2.0
+(<https://www.etalab.gouv.fr/licence-ouverte-open-licence/>), which
+service-public.fr applies to its content. The English documents are reused
+under the Open Government Licence v3.0
+(<https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/>),
+which GOV.UK applies to its pages. Each document's own entry in
+`eval/corpus/manifest.json` carries its URL, licence and the date it was
+retrieved.
 
 No external source code was copied into this repository.
 
@@ -291,6 +323,8 @@ agents/
   fact_checker.py    fact-checker subagent (Python figure check + model check)
   pipeline.py        orchestration and the human checkpoint
 eval/
+  sources.json       the pages to collect, listed by hand with their licences
+  collect.py         fetches them and writes the corpus and the manifest
   corpus/            the 30 public documents, and manifest.json with their sources
   corpus.py          loads the corpus; refuses a document that cannot be cited
   agreement.py       Cohen's kappa against my own manual reading
