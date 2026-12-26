@@ -91,3 +91,28 @@ Every AI system listed here also appears in the "AI Tools Used" section of the r
   and read over as prose before it is final. The point is that the writing is mine; the disclosure of
   AI use stays complete, because hiding it is what R10 forbids.
 - **Tests:** 102 passing, none requiring an API key or a network.
+
+- **Asked:** Build the evaluation suite (R5) without waiting for the corpus to be chosen.
+- **Received:** `eval/corpus.py` (loads the documents and refuses any whose publisher, URL,
+  licence or retrieval date is missing), `eval/agreement.py` (Cohen's kappa and the confusion
+  matrix against my own manual labels), `eval/metrics.py`, `eval/run_eval.py`, the manifest
+  skeleton, the annotation procedure, and 28 tests.
+- **Accepted:** The separation into four modules, and the review sheets that print the fact
+  checker's verdict *after* the two texts rather than before them.
+- **Changed:** Three measurement rules I want to defend at the oral check, because each one
+  moves a headline figure.
+  A document counts as faithful only when every section was checked and every check came back
+  clean: the document verdict fails closed, like the section verdict.
+  A document whose fact-checker answer could not be parsed is counted as neither faithful nor
+  changed; it is reported as a failure of the checker and excluded from the meaning-change rate,
+  and the number of exclusions is printed next to the rate. Folding it in either direction would
+  move the rate for a reason that has nothing to do with the rewrite.
+  "Easier to read" means easier on both measures at once, reading ease up and LIX down; the
+  documents that improved on only one measure are listed by name as failures.
+  I also insisted that Cohen's kappa be reported as *undefined* when every document carries the
+  same label, instead of the 1.0 the raw agreement would suggest.
+- **Note:** one defect of my own was found by the tests rather than by reading the code:
+  `Document.as_dict` computed the file path against the repository's corpus directory instead of
+  the manifest's own, so it crashed on any corpus loaded from elsewhere. Fixed, and the four
+  end-to-end tests that caught it now run on a temporary corpus.
+- **Tests:** 130 passing, none requiring an API key or a network.

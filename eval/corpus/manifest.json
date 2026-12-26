@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "_fields": {
+    "id": "short identifier, e.g. fr-03-logement; also the name of the result files",
+    "language": "fr or en",
+    "title": "the title of the page or document as published",
+    "publisher": "the administration that published it",
+    "source_url": "the exact URL the text was copied from",
+    "licence": "the licence under which it may be reused, named in full",
+    "licence_url": "a link to the licence text",
+    "retrieved_on": "the date the text was copied, as YYYY-MM-DD",
+    "file": "path of the text file, relative to eval/corpus/",
+    "notes": "optional: anything a reader of the report should know about this document"
+  },
+  "_note": "The 30 documents are added here one at a time, each with its source. The evaluation command refuses to run on a corpus of fewer than 15 documents per language unless it is given --partial or --limit.",
+  "documents": []
+}

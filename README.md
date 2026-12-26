@@ -182,6 +182,61 @@ A document is blocked when the fact checker reported a high-severity issue,
 when its answer could not be parsed, or when a section failed to be rewritten.
 A failed section keeps its original text; a passage is never silently dropped.
 
+## Evaluation (R5)
+
+The evaluation runs the whole system over 30 public documents, 15 French and
+15 English, and reports four things: readability before and after, the rate of
+meaning changes the fact checker reports, the agreement between the fact
+checker and my own reading of the same documents, and the failures.
+
+```bash
+# the full corpus (needs ANTHROPIC_API_KEY; answers are cached on disk)
+python -m eval.run_eval
+
+# a quick check on two documents
+python -m eval.run_eval --limit 2
+
+# one language
+python -m eval.run_eval --language fr
+```
+
+Every document in `eval/corpus/` is listed in `eval/corpus/manifest.json` with
+its publisher, URL, licence and the date it was retrieved. The loader refuses
+to run on a document that is missing any of those: a document that cannot be
+cited must not appear in the results table of the report.
+
+The command writes everything to `eval/results/`:
+
+| File | What it holds |
+|---|---|
+| `results.json` | every figure the report quotes, and one record per document |
+| `summary.txt` | the same figures as text |
+| `documents/<id>.json` | the full proposal for one document, section by section |
+| `review/<id>.md` | the original and the rewrite side by side, for the manual check |
+
+**The manual check is not automated, on purpose.** The agreement figure is
+only worth something if a person read the documents, so the review sheets
+print the fact checker's verdict at the bottom, after the two texts. The
+labels go in `eval/annotations/manual_review.csv`; `python -m eval.run_eval
+--annotation-template` writes the empty sheet. See
+[`eval/annotations/README.md`](eval/annotations/README.md).
+
+Three measurement decisions worth knowing about:
+
+- A document is counted as faithful only when every section was checked and
+  every check came back clean. The verdict fails closed.
+- A document whose fact-checker answer could not be parsed is counted as
+  neither faithful nor changed. It is reported as a failure of the checker and
+  excluded from the meaning-change rate, with the number of exclusions printed
+  next to the rate.
+- "Easier to read" means easier on both measures at once, reading ease up and
+  LIX down. Documents that improved on only one are listed as failures.
+
+Cohen's kappa is reported next to the raw agreement, because two judges who
+never look at each other still agree most of the time when most documents fall
+in the same class. When every document carries the same label, kappa is
+undefined and the summary says so rather than printing 1.0.
+
 ## Cost reporting
 
 `agents/pricing.json` holds the per-million-token prices and ships empty. Fill
@@ -235,7 +290,14 @@ agents/
   rewriter.py        rewriter subagent
   fact_checker.py    fact-checker subagent (Python figure check + model check)
   pipeline.py        orchestration and the human checkpoint
-eval/                evaluation suite and results
+eval/
+  corpus/            the 30 public documents, and manifest.json with their sources
+  corpus.py          loads the corpus; refuses a document that cannot be cited
+  agreement.py       Cohen's kappa against my own manual reading
+  metrics.py         readability, meaning-change rate, failures
+  run_eval.py        the command that runs the whole evaluation
+  annotations/       the manual labels, written by hand
+  results/           results.json, summary.txt and the review sheets
 data/                evaluation corpus
 report/              IEEE LaTeX source
 tests/               test suite
